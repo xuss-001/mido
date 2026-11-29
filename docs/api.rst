@@ -169,6 +169,11 @@ Standard MIDI Files
    :inherited-members:
    :undoc-members:
 
+.. autoclass:: MidiFileReader
+   :members:
+   :inherited-members:
+   :undoc-members:
+
 .. autoclass:: MidiTrack
    :members:
    :inherited-members:

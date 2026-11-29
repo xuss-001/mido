@@ -73,6 +73,52 @@ pass ``meta_messages=True`` you will also get meta messages. These **cannot**
 be sent on ports, which is why they are ``off`` by default.
 
 
+Reading Large Files On Demand
+-----------------------------
+
+``MidiFile`` loads every message into memory. For very large files, use
+``MidiFileReader`` instead. It supports a filename or a seekable binary file
+object and parses messages only when they are requested::
+
+    from mido import MidiFileReader
+
+    with MidiFileReader('large_song.mid') as reader:
+        print(reader.type, reader.ticks_per_beat, reader.num_tracks)
+
+        for track_index, track in enumerate(reader.tracks):
+            for msg in track:
+                # time is a delta time in ticks
+                print(track_index, msg)
+
+``reader.iter_track(index)`` is equivalent to iterating over
+``reader.tracks[index]``. Track and merged iterators can be interleaved
+freely: each iterator keeps its own position, even when iterators share the
+same track or multiple readers share the same caller-provided stream. A
+partially consumed iterator does not affect a new iteration over the same
+track. The first message is available as soon as its track has been read to
+that point; the rest of the file does not need to be parsed first.
+
+For type 0 and type 1 files, ``reader.iter_merged()`` (or simply iterating
+over the reader) yields messages in playback order. In merged playback,
+``time`` is in seconds and tempo changes are applied. Messages at the same
+absolute tick keep their original track and event order. Merging type 2
+files is not supported because their tracks are asynchronous::
+
+    with MidiFileReader('song.mid') as reader:
+        for msg in reader:
+            if not msg.is_meta:
+                print(msg.time, msg)
+
+The reader indexes track boundaries up front, but it retains only the
+current message for each active track. Its additional memory use therefore
+grows with the number of tracks rather than the total number of events.
+``close()`` releases the reader and closes a file that the reader opened
+itself. A stream passed with the ``file`` argument is never closed by the
+reader.
+
+An example is available in ``examples/midifiles/stream_midifile.py``.
+
+
 
 Creating a New File
 -------------------

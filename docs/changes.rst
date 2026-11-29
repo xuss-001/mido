@@ -16,6 +16,12 @@ This project uses `Semantic Versioning <https://semver.org>`_.
 Release History
 ---------------
 
+Unreleased
+^^^^^^^^^^
+
+* New ``MidiFileReader`` for on-demand track and merged playback iteration
+  without loading the whole MIDI file into memory.
+
 1.3.3 (2024-10-25)
 ^^^^^^^^^^^^^^^^^^
 

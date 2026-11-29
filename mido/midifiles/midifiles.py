@@ -507,3 +507,8 @@ class MidiFile:
 
     def __exit__(self, type, value, traceback):
         return False
+
+
+# Imported late to avoid a circular import with reader.py, which uses
+# the low-level parsing helpers defined in this module.
+from .reader import MidiFileReader  # noqa: E402
