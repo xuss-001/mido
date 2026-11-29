@@ -41,6 +41,65 @@ and messages and save the file back by calling the ``save()``
 method. (More on this below.)
 
 
+Corrupt File Diagnostics
+------------------------
+
+Malformed track data raises ``MidiFileError`` instead of silently
+skipping bytes or reading into the next track. Truncated input raises
+``MidiFileTruncationError``, which is also a subclass of
+``MidiFileError`` and ``EOFError``.
+
+Both exceptions provide these attributes:
+
+``track_number``
+    The zero-based track number.
+
+``track_position``
+    The zero-based byte offset from the first event byte after the
+    track chunk's length field.
+
+``file_position``
+    The zero-based byte offset from the first byte read by ``MidiFile``.
+    This is also well-defined for streams that do not implement
+    ``seek()`` or ``tell()``.
+
+``points_to``
+    Either ``'field'`` when the position is the start of the invalid
+    field (for example, a malformed length or variable-length integer),
+    or ``'missing data'`` when it is the first byte that was not
+    available.
+
+``reason``
+    A short machine-readable reason such as ``'track_length_exceeded'``,
+    ``'variable_int_too_long'``, ``'invalid_meta_length'``, or
+    ``'truncated'``.
+
+For example::
+
+    from mido import MidiFile, MidiFileError
+
+    try:
+        midi = MidiFile('song.mid')
+    except MidiFileError as error:
+        print(
+            'track {track_number}, '
+            'track byte offset {track_position}, '
+            'file byte offset {file_position}: '
+            '{message}'.format(
+                track_number=error.track_number,
+                track_position=error.track_position,
+                file_position=error.file_position,
+                message=error.message,
+            )
+        )
+
+Event payloads are bounded by the track's declared size. A forged meta
+message or SysEx length therefore cannot consume bytes from the next
+track. Fixed-length known meta messages are validated against the MIDI
+file specification; unknown meta messages and variable-length meta
+messages still accept arbitrary payload lengths.
+
+
 Iterating Over Messages
 -----------------------
 

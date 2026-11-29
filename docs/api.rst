@@ -169,6 +169,12 @@ Standard MIDI Files
    :inherited-members:
    :undoc-members:
 
+.. autoclass:: MidiFileError
+   :members:
+
+.. autoclass:: MidiFileTruncationError
+   :members:
+
 .. autoclass:: MidiTrack
    :members:
    :inherited-members:

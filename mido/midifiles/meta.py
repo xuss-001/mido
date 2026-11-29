@@ -175,6 +175,9 @@ def check_str(value):
 
 class MetaSpec:
     # The default is to do no checks.
+    # None means that any payload length is accepted.
+    lengths = None
+
     def check(self, name, value):
         pass
 
@@ -183,6 +186,8 @@ class MetaSpec_sequence_number(MetaSpec):
     type_byte = 0x00
     attributes = ['number']
     defaults = [0]
+    # Zero length is accepted for compatibility with files in the wild.
+    lengths = (0, 2)
 
     def decode(self, message, data):
         if len(data) == 0:
@@ -254,6 +259,7 @@ class MetaSpec_channel_prefix(MetaSpec):
     type_byte = 0x20
     attributes = ['channel']
     defaults = [0]
+    lengths = (1,)
 
     def decode(self, message, data):
         message.channel = data[0]
@@ -269,6 +275,8 @@ class MetaSpec_midi_port(MetaSpec):
     type_byte = 0x21
     attributes = ['port']
     defaults = [0]
+    # Zero length is accepted for compatibility with files in the wild.
+    lengths = (0, 1)
 
     def decode(self, message, data):
         if len(data) == 0:
@@ -289,6 +297,7 @@ class MetaSpec_end_of_track(MetaSpec):
     type_byte = 0x2f
     attributes = []
     defaults = []
+    lengths = (0,)
 
     def decode(self, message, data):
         pass
@@ -301,6 +310,7 @@ class MetaSpec_set_tempo(MetaSpec):
     type_byte = 0x51
     attributes = ['tempo']
     defaults = [500000]
+    lengths = (3,)
 
     def decode(self, message, data):
         message.tempo = (data[0] << 16) | (data[1] << 8) | (data[2])
@@ -324,6 +334,7 @@ class MetaSpec_smpte_offset(MetaSpec):
                   ]
     # TODO: What are some good defaults?
     defaults = [24, 0, 0, 0, 0, 0]
+    lengths = (5,)
 
     def decode(self, message, data):
         message.frame_rate = _smpte_framerate_decode[(data[0] >> 5)]
@@ -364,6 +375,7 @@ class MetaSpec_time_signature(MetaSpec):
                   'clocks_per_click',
                   'notated_32nd_notes_per_beat']
     defaults = [4, 4, 24, 8]
+    lengths = (4,)
 
     def decode(self, message, data):
         message.numerator = data[0]
@@ -396,6 +408,7 @@ class MetaSpec_key_signature(MetaSpec):
     type_byte = 0x59
     attributes = ['key']
     defaults = ['C']
+    lengths = (2,)
 
     def decode(self, message, data):
         key = signed('byte', data[0])
@@ -447,6 +460,11 @@ def add_meta_spec(klass):
 
 _META_SPECS = {}
 _META_SPEC_BY_TYPE = {}
+
+
+def get_meta_spec(meta_type):
+    """Return the meta message spec for a type byte, or None if unknown."""
+    return _META_SPECS.get(meta_type)
 
 
 def _add_builtin_meta_specs():
