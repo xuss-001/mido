@@ -4,6 +4,7 @@
 
 from .meta import KeySignatureError, MetaMessage, UnknownMetaMessage
 from .midifiles import MidiFile
+from .stream import MidiStreamReader, MidiStreamTrack
 from .tracks import MidiTrack, merge_tracks
 from .units import bpm2tempo, second2tick, tempo2bpm, tick2second
 
@@ -11,6 +12,8 @@ __all__ = [
     "KeySignatureError",
     "MetaMessage",
     "MidiFile",
+    "MidiStreamReader",
+    "MidiStreamTrack",
     "MidiTrack",
     "UnknownMetaMessage",
     "bpm2tempo",

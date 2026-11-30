@@ -41,6 +41,87 @@ and messages and save the file back by calling the ``save()``
 method. (More on this below.)
 
 
+Reading Large Files Lazily
+--------------------------
+
+``MidiFile`` parses every message when the file is opened and keeps all
+tracks in memory. For very large files this can use a lot of memory even
+when you only want to look at a handful of events.
+:class:`mido.MidiStreamReader` provides an on-demand alternative: the
+file header and track locations are read up front, but track messages
+are parsed only while an iterator is being advanced.
+
+You can pass either a file path or a seekable binary stream::
+
+    from mido import MidiStreamReader
+
+    # The reader opens the file and closes it again for you.
+    with MidiStreamReader('song.mid') as reader:
+        ...
+
+    # A stream passed by the caller is never closed by the reader.
+    stream = open('song.mid', 'rb')
+    reader = MidiStreamReader(file=stream)
+    ...
+    reader.close()  # stream stays open
+
+``reader.tracks`` is a list of lightweight track descriptors
+(:class:`mido.MidiStreamTrack`); no messages are stored on them.
+
+Per-track iteration
+^^^^^^^^^^^^^^^^^^^
+
+:meth:`~mido.MidiStreamReader.iter_track` takes a track index (or a
+descriptor from ``reader.tracks``) and yields the messages of that
+track in file order. As with ``MidiFile`` tracks, each message's
+``time`` attribute is the delta time in ticks since the previous
+message of that track::
+
+    with MidiStreamReader('song.mid') as reader:
+        for message in reader.iter_track(0):
+            print(message)
+
+Every call creates an independent iterator with its own file position
+and running-status state. Iterators over the same track, iterators over
+different tracks, and iterators created from a reader that shares a
+stream you opened yourself can be advanced in any interleaved order
+without affecting each other. The position of a caller-provided stream
+is left untouched. Stopping an iteration early does not consume the
+track: calling ``iter_track()`` again starts a fresh, complete
+traversal.
+
+Merged playback-order iteration
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+For type 0 and type 1 files, :meth:`~mido.MidiStreamReader.iter_merged`
+yields the messages of all tracks in playback order, exactly like
+iterating over a ``MidiFile``. The ``time`` attribute is the number of
+seconds since the previous yielded message, with ``set_tempo`` changes
+taken into account, and messages that occur at the same absolute tick
+keep their original order (track order, then order within a track)::
+
+    for message in reader.iter_merged():
+        time.sleep(message.time)
+        if not message.is_meta:
+            port.send(message)
+
+Only the next message of each track is held at a time, so memory usage
+grows with the number of tracks rather than the number of messages, and
+the first messages are yielded before the rest of the file has been
+parsed. Type 2 files are asynchronous and cannot be merged; calling
+``iter_merged()`` on one raises ``TypeError``. Their tracks can still be
+read individually with ``iter_track()``.
+
+Closing
+^^^^^^^
+
+Call :meth:`~mido.MidiStreamReader.close` (or use the reader as a
+context manager) to release internal resources when you are done. If
+the reader opened the file from a path, that file is closed; a binary
+stream you passed in is left open. Using a reader after it has been
+closed raises ``ValueError``.
+
+
 Iterating Over Messages
 -----------------------
 

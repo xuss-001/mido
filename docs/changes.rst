@@ -16,6 +16,15 @@ This project uses `Semantic Versioning <https://semver.org>`_.
 Release History
 ---------------
 
+Unreleased
+^^^^^^^^^^
+
+* New ``MidiStreamReader`` and ``MidiStreamTrack`` for lazily reading
+  standard MIDI files. Track messages are parsed on demand from a file
+  path or a seekable binary stream, with independent per-track
+  iterators and a merged playback-order iterator for type 0 and type 1
+  files. Existing ``MidiFile`` behavior is unchanged.
+
 1.3.3 (2024-10-25)
 ^^^^^^^^^^^^^^^^^^
 

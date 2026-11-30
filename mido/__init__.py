@@ -29,6 +29,7 @@ Ports:
 MIDI files:
 
     MidiFile(filename, **kwargs) -- open a MIDI file
+    MidiStreamReader(filename|file=...) -- lazily read a MIDI file
     MidiTrack()  -- a MIDI track
     bpm2tempo()  -- convert beats per minute to MIDI file tempo
     tempo2bpm()  -- convert MIDI file tempo to beats per minute
@@ -111,6 +112,8 @@ from .midifiles import (
     KeySignatureError,
     MetaMessage,
     MidiFile,
+    MidiStreamReader,
+    MidiStreamTrack,
     MidiTrack,
     UnknownMetaMessage,
     bpm2tempo,
@@ -135,6 +138,8 @@ __all__ = [
     "Message",
     "MetaMessage",
     "MidiFile",
+    "MidiStreamReader",
+    "MidiStreamTrack",
     "MidiTrack",
     "Parser",
     "UnknownMetaMessage",
